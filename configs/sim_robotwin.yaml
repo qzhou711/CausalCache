@@ -1,0 +1,117 @@
+# @package _global_
+
+defaults:
+  - train
+  - override /task: robotwin_uncond_3cam_384_1e-4
+  - _self_
+
+ckpt: null
+gpu_id: 0
+
+model:
+  load_text_encoder: true
+  skip_dit_load_from_pretrain: true
+  action_dit_pretrained_path: null
+
+EVALUATION:
+  robotwin_root: third_party/RoboTwin
+  policy_name: fastwam_policy
+  task_name: null
+  # Optional newline-delimited task subset for manager-driven paired panels.
+  task_list_file: null
+  task_config: demo_randomized
+  instruction_type: unseen
+  eval_num_episodes: 100
+  output_dir: ./evaluate_results/robotwin/${hydra:runtime.choices.task}/${now:%Y%m%d_%H%M%S}
+
+  # Action inference
+  action_horizon: null
+  replan_steps: 24
+  num_inference_steps: ${eval_num_inference_steps}
+  sigma_shift: null
+  text_cfg_scale: 1.0
+  negative_prompt: ""
+  rand_device: cpu
+  tiled: false
+  timing_enabled: false
+  # Null keeps the RoboTwin task-config default. False avoids video encoding for
+  # high-volume causal intervention sweeps.
+  eval_video_log: null
+  skip_get_obs_within_replan: true
+  action_delta_probe_enabled: false
+  projected_action_probe_enabled: false
+  # Optional velocity-cache reuse: keep the full schedule, but reuse recent action velocity to skip selected DiT forwards.
+  velocity_cache_enabled: false
+  velocity_cache_cos_threshold: 0.995
+  velocity_cache_reuse_criterion: cosine
+  velocity_cache_proj_delta_threshold: 0.05
+  velocity_cache_min_real_steps: 3
+  velocity_cache_max_consecutive_reuse: 1
+  velocity_cache_muninn_calibration_path: null
+  velocity_cache_muninn_risk_tolerance: 0.0
+  velocity_cache_log_enabled: false
+  # Full-teacher Muninn probe: cheap pre-DiT stem change versus true next-step velocity mismatch.
+  muninn_step_probe_enabled: false
+  muninn_step_probe_log_enabled: false
+  # Optional MD-DiT-style residual cache: reuse selected Action-DiT block residuals while preserving schedule.
+  residual_cache_enabled: false
+  residual_cache_policy: none
+  residual_cache_max_consecutive: 1
+  residual_cache_threshold: 0.04
+  residual_cache_layers: 6-23
+  residual_cache_steps: 3-8
+  residual_cache_static_policy: null
+  residual_cache_budget_rank_k: 6
+  residual_cache_budget_rank_step: 7
+  residual_cache_budget_rank_full_steps: 3-5,8
+  residual_cache_counterfactual_probe_enabled: false
+  residual_cache_counterfactual_probe_step: 7
+  residual_cache_counterfactual_probe_layers: 6-26
+  residual_cache_log_enabled: false
+  # Optional replayable Action-DiT calibration capture. Samples are selected from
+  # temporal quintiles without reading rollout success labels.
+  mddit_calibration_capture_enabled: false
+  mddit_calibration_dir: null
+  mddit_calibration_capture_run_id: 0
+  mddit_calibration_max_samples_per_task_phase: 10
+  # Optional fixed prefix-projection eval: run full num_inference_steps but output x0_hat at this step.
+  prefix_projection_exit_step: null
+  prefix_projection_save_velocity: false
+  prefix_projection_save_velocity_tensor: false
+
+  # Runtime inputs
+  dataset_stats_path: null
+  device: cuda
+
+  # Optional eval seed bank. Default `none` keeps official online expert-check behavior.
+  # `record`: save accepted online expert-check seeds under eval_seed_bank_root/task_config/task_name.
+  # `replay`: read seed.txt and episodes.jsonl from that same location and skip expert-check.
+  eval_seed_bank_mode: none
+  eval_seed_bank_root: null
+  eval_seed_file: null
+  eval_episode_info_file: null
+  eval_seed_output_dir: null
+
+  # Optional memory adapter for 24GB GPUs. Null keeps the policy YAML/default behavior.
+  load_text_encoder: null
+  text_encoder_device: null
+
+
+MULTIRUN:
+  enabled: false
+  num_gpus: 8
+  max_tasks_per_gpu: 2
+  launch_stagger_sec: 0
+  continue_on_failure: false
+  # Resume/completion controls for run_robotwin_manager.py. With skip_completed=true,
+  # rerunning the same output_dir only evaluates missing task-phase results.
+  retry_missing: 0
+  skip_completed: true
+  phases: [clean, random]
+
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: .
+  output_subdir: null

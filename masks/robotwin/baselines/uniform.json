@@ -1,0 +1,6 @@
+{
+  "tag": "uniform_submodule_i3",
+  "method": "uniform",
+  "interval": 3,
+  "nfe": 10
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "teacache",
+  "method": "teacache",
+  "nfe": 10,
+  "coefficients": [
+    -36.88987045225031,
+    28.32545203692204,
+    -6.685243427446093,
+    1.1642683989297562,
+    0.00617504331908425
+  ],
+  "calibration_input_range": [
+    0.023763507604599,
+    0.40876564383506775
+  ],
+  "target_real_steps": 3,
+  "threshold": 0.3381853892877198,
+  "terminal_protection": false
+}
